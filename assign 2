@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>chemical formula</title>
+</head>
+<body>
+    <p>
+      <a>  <input type="text" placeholder="button">
+    </p>
+
+</body>
+</html>
