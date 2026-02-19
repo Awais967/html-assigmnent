@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ur">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hotel Management — Frontend</title>
+  <style>
+    :root{--bg:#f4f6fb;--card:#fff;--muted:#6b7280;--accent:#0b74ff}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',"Helvetica Neue",Arial}
+    body{margin:0;background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%);padding:24px;color:#0f172a}
+    .container{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    h1{margin:0;font-size:20px}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+    .card{background:var(--card);padding:16px;border-radius:10px;box-shadow:0 6px 18px rgba(12,14,20,0.06)}
+    form .row{display:flex;gap:8px;margin-bottom:8px}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e6e9ef;font-size:14px}
+    button{background:var(--accent);color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
+    button.ghost{background:transparent;color:var(--accent);border:1px solid #d9e6ff}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;border-bottom:1px solid #f1f3f7;text-align:left;font-size:14px}
+    th{background:#fbfdff;font-weight:600}
+    .actions button{margin-right:6px;padding:6px 8px;font-size:13px}
+    .muted{color:var(--muted);font-size:13px}
+    .search-box{display:flex;gap:8px;align-items:center}
+    .totals{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    @media (max-width:880px){.grid{grid-template-columns:1fr;}.card{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Hotel Management System — Frontend (HTML + JS)</h1>
+      <div class="muted">Simple demo with localStorage • Add / Edit / Delete / Search</div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Table and controls -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div>
+            <strong>Bookings</strong>
+            <div class="muted">Total bookings saved locally</div>
+          </div>
+          <div class="search-box">
+            <input id="searchInput" type="text" placeholder="Search by name, room or phone" oninput="renderTable()" style="padding:8px;border-radius:8px;border:1px solid #e6e9ef;width:260px">
+            <button class="ghost" onclick="clearSearch()">Clear</button>
+          </div>
+        </div>
+
+        <div style="overflow:auto;max-height:420px">
+          <table id="bookingsTable">
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Guest</th>
+                <th>Phone</th>
+                <th>Days</th>
+                <th>Rent/day</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="totals">
+          <div class="muted" id="countText">0 bookings</div>
+          <div><strong>Grand Total: </strong><span id="grandTotal">0</span> PKR</div>
+        </div>
+
+      </div>
+
+      <!-- Right: Form -->
+      <div class="card">
+        <form id="bookingForm" onsubmit="saveBooking(event)">
+          <h3 id="formTitle">Add Booking</h3>
+
+          <div class="row">
+            <div style="flex:1">
+              <label>Room Number</label>
+              <input id="roomNo" type="number" min="1" required>
+            </div>
+            <div style="flex:1">
+              <label>Rent per day (PKR)</label>
+              <input id="rent" type="number" min="0" required>
+            </div>
+          </div>
+
+          <div class="row">
+            <div style="flex:1">
+              <label>Guest Name</label>
+              <input id="name" type="text" required>
+            </div>
+            <div style="flex:1">
+              <label>Phone</label>
+              <input id="phone" type="text">
+            </div>
+          </div>
+
+          <div class="row">
+            <div style="flex:1">
+              <label>Address</label>
+              <input id="address" type="text">
+            </div>
+            <div style="flex:1">
+              <label>Check-in Date</label>
+              <input id="date" type="date" required>
+            </div>
+          </div>
+
+          <div class="row">
+            <div style="flex:1">
+              <label>Days</label>
+              <input id="days" type="number" min="1" value="1" required>
+            </div>
+            <div style="flex:1;align-self:end">
+              <button type="submit">Save Booking</button>
+            </div>
+          </div>
+
+          <input type="hidden" id="editIndex">
+
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button type="button" class="ghost" onclick="resetForm()">Reset</button>
+            <button type="button" onclick="exportData()" class="ghost">Export JSON</button>
+            <button type="button" onclick="importSample()" class="ghost">Load Sample</button>
+          </div>
+
+        </form>
+
+        <hr style="margin:12px 0">
+        <div class="muted">Notes</div>
+        <ul>
+          <li class="muted">Data stored in your browser's localStorage (no server).</li>
+          <li class="muted">Use Export JSON to copy bookings and save externally.</li>
+          <li class="muted">This is a frontend demo — backend can be added later.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Booking structure: {roomNo, name, address, phone, days, rent, date, createdAt}
+    const storageKey = 'hotel_bookings_v1';
+
+    function loadBookings(){
+      try{
+        const raw = localStorage.getItem(storageKey);
+        return raw ? JSON.parse(raw) : [];
+      }catch(e){
+        console.error('Failed to load bookings', e);
+        return [];
+      }
+    }
+
+    function saveBookingsArr(arr){
+      localStorage.setItem(storageKey, JSON.stringify(arr));
+    }
+
+    function renderTable(){
+      const tbody = document.querySelector('#bookingsTable tbody');
+      tbody.innerHTML = '';
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const arr = loadBookings();
+      let grand = 0;
+      const filtered = arr.filter(b => {
+        if(!q) return true;
+        return String(b.roomNo).includes(q) || (b.name||'').toLowerCase().includes(q) || (b.phone||'').toLowerCase().includes(q);
+      });
+
+      filtered.forEach((b, idx) =>{
+        const tr = document.createElement('tr');
+        const total = Number(b.days) * Number(b.rent);
+        grand += total;
+        tr.innerHTML = `
+          <td>${b.roomNo}</td>
+          <td>${escapeHtml(b.name)}<div class="muted" style="font-size:12px">${escapeHtml(b.address||'')}</div></td>
+          <td>${escapeHtml(b.phone||'')}</td>
+          <td>${b.days}</td>
+          <td>${numberWithCommas(b.rent)}</td>
+          <td>${b.date||''}</td>
+          <td>${numberWithCommas(total)}</td>
+          <td class="actions">
+            <button onclick="startEdit(${idx})">Edit</button>
+            <button onclick="deleteBooking(${idx})" style="background:#ff4d4f">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('countText').textContent = `${filtered.length} bookings (showing ${filtered.length}/${arr.length})`;
+      document.getElementById('grandTotal').textContent = numberWithCommas(grand);
+    }
+
+    function saveBooking(e){
+      e.preventDefault();
+      const roomNo = document.getElementById('roomNo').value.trim();
+      const name = document.getElementById('name').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const days = Number(document.getElementById('days').value) || 1;
+      const rent = Number(document.getElementById('rent').value) || 0;
+      const date = document.getElementById('date').value;
+      if(!roomNo || !name) return alert('Room number and guest name required.');
+
+      const arr = loadBookings();
+      const idx = document.getElementById('editIndex').value;
+      const obj = {roomNo, name, address, phone, days, rent, date, createdAt: new Date().toISOString()};
+
+      if(idx){
+        arr[idx] = obj;
+        document.getElementById('editIndex').value = '';
+        document.getElementById('formTitle').textContent = 'Add Booking';
+      }else{
+        arr.push(obj);
+      }
+
+      saveBookingsArr(arr);
+      resetForm();
+      renderTable();
+    }
+
+    function startEdit(index){
+      const arr = loadBookings();
+      const b = arr[index];
+      if(!b) return;
+      document.getElementById('roomNo').value = b.roomNo;
+      document.getElementById('name').value = b.name;
+      document.getElementById('address').value = b.address || '';
+      document.getElementById('phone').value = b.phone || '';
+      document.getElementById('days').value = b.days;
+      document.getElementById('rent').value = b.rent;
+      document.getElementById('date').value = b.date || '';
+      document.getElementById('editIndex').value = index;
+      document.getElementById('formTitle').textContent = 'Edit Booking';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function deleteBooking(index){
+      if(!confirm('Are you sure you want to delete this booking?')) return;
+      const arr = loadBookings();
+      arr.splice(index,1);
+      saveBookingsArr(arr);
+      renderTable();
+    }
+
+    function resetForm(){
+      document.getElementById('bookingForm').reset();
+      document.getElementById('editIndex').value = '';
+      document.getElementById('formTitle').textContent = 'Add Booking';
+    }
+
+    function clearSearch(){
+      document.getElementById('searchInput').value = '';
+      renderTable();
+    }
+
+    function exportData(){
+      const arr = loadBookings();
+      const txt = JSON.stringify(arr, null, 2);
+      prompt('Copy bookings JSON (Ctrl+C)', txt);
+    }
+
+    function importSample(){
+      const sample = [
+        {roomNo:101,name:'Ali Khan',address:'Gulberg',phone:'0300-1234567',days:2,rent:4500,date:'2025-12-10',createdAt:new Date().toISOString()},
+        {roomNo:202,name:'Fatima R',address:'DHA',phone:'0321-7654321',days:3,rent:3500,date:'2025-12-11',createdAt:new Date().toISOString()}
+      ];
+      saveBookingsArr(sample);
+      renderTable();
+    }
+
+    // Helpers
+    function numberWithCommas(x){return String(x).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+    function escapeHtml(s){if(!s) return ''; return s.replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]});}
+
+    // initialize
+    (function(){
+      if(!localStorage.getItem(storageKey)){
+        saveBookingsArr([]);
+      }
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

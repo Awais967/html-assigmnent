@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tesla Roadster</title>
+
+<style>
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* BODY */
+body{
+    background:#000;
+    color:#fff;
+}
+
+/* NAVBAR */
+header{
+    width:100%;
+    padding:20px 60px;
+    position:absolute;
+    top:0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+header h2{
+    letter-spacing:3px;
+}
+
+nav a{
+    color:#fff;
+    text-decoration:none;
+    margin-left:25px;
+    font-size:14px;
+}
+
+/* HERO SECTION */
+.hero{
+    height:100vh;
+    display:flex;
+    align-items:center;
+    padding:60px;
+}
+
+/* LEFT CONTENT */
+.content{
+    width:50%;
+}
+
+.content h1{
+    font-size:60px;
+}
+
+.content p{
+    color:#ccc;
+    margin:15px 0 35px;
+}
+
+/* STATS */
+.stats{
+    display:flex;
+    gap:40px;
+    margin-bottom:40px;
+}
+
+.stats h2{
+    font-size:32px;
+}
+
+.stats span{
+    font-size:14px;
+    color:#aaa;
+}
+
+/* BUTTON */
+button{
+    padding:12px 35px;
+    background:transparent;
+    border:1px solid #fff;
+    color:#fff;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#fff;
+    color:#000;
+}
+
+/* RIGHT SLIDER */
+.slider{
+    width:50%;
+    height:360px;
+    border-radius:12px;
+    background-size:cover;
+    background-position:center;
+    animation:slide 12s linear infinite;
+    box-shadow:0 15px 40px rgba(255,255,255,0.2);
+}
+
+/* SLIDER ANIMATION */
+@keyframes slide{
+    0%{
+        background-image:url("https://images.unsplash.com/photo-1619767886558-efdc259cde1a");
+    }
+    25%{
+        background-image:url("https://images.unsplash.com/photo-1614200187524-dc4b892acf16");
+    }
+    50%{
+        background-image:url("https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2");
+    }
+    75%{
+        background-image:url("https://images.unsplash.com/photo-1621874070700-0dc6db90c2b7");
+    }
+    100%{
+        background-image:url("https://images.unsplash.com/photo-1619767886558-efdc259cde1a");
+    }
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .hero{
+        flex-direction:column;
+        padding-top:120px;
+    }
+    .content,.slider{
+        width:100%;
+    }
+    .slider{
+        margin-top:40px;
+        height:280px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>TESLA</h2>
+    <nav>
+        <a href="#">Model S</a>
+        <a href="#">Model 3</a>
+        <a href="#">Model X</a>
+        <a href="#">Roadster</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="content">
+        <h1>Tesla Roadster</h1>
+        <p>The quickest car in the world, with record-setting acceleration.</p>
+
+        <div class="stats">
+            <div>
+                <h2>1.9s</h2>
+                <span>0-60 mph</span>
+            </div>
+            <div>
+                <h2>620 mi</h2>
+                <span>Range</span>
+            </div>
+            <div>
+                <h2>250+</h2>
+                <span>Top Speed</span>
+            </div>
+        </div>
+
+        <button>Reserve Now</button>
+    </div>
+
+    <div class="slider"></div>
+</section>
+
+<script>
+console.log("Tesla Full Website Loaded");
+</script>
+
+</body>
+</html>
